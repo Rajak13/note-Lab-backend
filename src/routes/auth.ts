@@ -27,7 +27,7 @@ function generateFamilyId(): string {
 router.post('/register', async (req: Request, res: Response) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Validation failed", details: parsed.error.flatten });
+    res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
     return;
   }
 
@@ -85,7 +85,7 @@ router.post('/register', async (req: Request, res: Response) => {
 router.post("/login", async (req: Request, res: Response) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Validation failed", details: parsed.error.flatten });
+    res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
     return;
   }
 

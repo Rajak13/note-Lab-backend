@@ -34,11 +34,14 @@ app.get('/health', (req: express.Request, res: express.Response) => {
     res.json({ status: 'ok' });
 });
 
+import ttsRoutes from './routes/tts.js';
+
 // Auth routes with rate limiting for brute-force protection
 app.use('/auth', authRateLimiter(10, 15 * 60 * 1000), authRoutes);
 app.use('/api/experiments', experimentRoutes);
 app.use('/api/chat', requireAuth, chatRoutes);
 app.use('/api/ai', requireAuth, aiRoutes);
+app.use('/api/tts', ttsRoutes);
 
 
 // Global error handling middleware

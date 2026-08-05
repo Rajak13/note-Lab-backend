@@ -3,9 +3,13 @@ import bcrypt from 'bcryptjs';
 import { eq } from 'drizzle-orm';
 import { db } from './index.js';
 import { users, experiments, folders } from './schema.js';
+import { createAllDatabaseTables } from './migrateTables.js';
 
 export async function seedDemoUser() {
   try {
+    // ── Ensure all Drizzle PostgreSQL tables exist first ──
+    await createAllDatabaseTables();
+
     console.log('🌱 Seeding NoteLab demo user and rich scientific notebooks...');
 
     const demoEmail = 'demo@notelab.app';
@@ -33,22 +37,27 @@ export async function seedDemoUser() {
 
     if (userId) {
       // Ensure folders exist for the demo user
-      const existingFolders = await db.select().from(folders).where(eq(folders.userId, userId));
-      if (existingFolders.length < 4) {
-        await db.delete(folders).where(eq(folders.userId, userId));
-        await db.insert(folders).values([
-          { name: 'Organic Chemistry', color: '#C94A3C', userId },
-          { name: 'Quantum Physics', color: '#4F46E5', userId },
-          { name: 'Cellular Biology', color: '#059669', userId },
-          { name: 'Neuroscience', color: '#D97706', userId },
-        ]);
+      try {
+        const existingFolders = await db.select().from(folders).where(eq(folders.userId, userId));
+        if (existingFolders.length < 4) {
+          await db.delete(folders).where(eq(folders.userId, userId));
+          await db.insert(folders).values([
+            { name: 'Organic Chemistry', color: '#C94A3C', userId },
+            { name: 'Quantum Physics', color: '#4F46E5', userId },
+            { name: 'Cellular Biology', color: '#059669', userId },
+            { name: 'Neuroscience', color: '#D97706', userId },
+          ]);
+        }
+      } catch (err) {
+        console.warn('Folders table not created yet in PostgreSQL, skipping folder seed.');
       }
 
       // Ensure 5 rich demo notebooks exist
-      const existingExps = await db.select().from(experiments).where(eq(experiments.userId, userId));
-      if (existingExps.length < 5) {
-        await db.delete(experiments).where(eq(experiments.userId, userId));
-        await db.insert(experiments).values([
+      try {
+        const existingExps = await db.select().from(experiments).where(eq(experiments.userId, userId));
+        if (existingExps.length < 5) {
+          await db.delete(experiments).where(eq(experiments.userId, userId));
+          await db.insert(experiments).values([
           {
             userId,
             title: 'Simple Distillation of Ethanol-Water Mixture',
@@ -178,6 +187,9 @@ export async function seedDemoUser() {
           }
         ]);
         console.log('✅ Created 5 rich demo notebooks for Dr. Eleanor Vance');
+      }
+      } catch (err) {
+        console.warn('Experiments table query notice during seed:', err);
       }
     }
   } catch (err) {

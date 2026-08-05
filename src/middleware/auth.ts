@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction, RequestHandler } from "express";
 import jwt from 'jsonwebtoken';
 
-const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET!;
+const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET || 'fallback-notelab-secret-key-2026';
 
 export const requireAuth: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
     const token = req.cookies.accessToken;
